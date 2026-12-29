@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离石金域大酒店 · 2027 元旦</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #071528; }
+    body { display: grid; place-items: center; overflow: hidden; }
+    .poster {
+      position: relative; width: 720px; height: 900px; overflow: hidden;
+      color: #fff4d6; font-family: "Noto Serif CJK SC", "Songti SC", "STSong", serif;
+      background: radial-gradient(ellipse at 50% 43%, #19385a 0%, #0c2039 47%, #071326 100%);
+      isolation: isolate;
+    }
+    #scene { position: absolute; inset: 0; z-index: 0; }
+    .grain {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    .topline {
+      position: absolute; z-index: 3; top: 40px; left: 52px; right: 52px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: #e7c982; font-family: sans-serif; font-size: 11px; letter-spacing: 3px;
+    }
+    .seal { border: 1px solid rgba(231,201,130,.65); padding: 8px 11px; border-radius: 2px; }
+    .hero { position: absolute; z-index: 3; top: 105px; left: 0; width: 100%; text-align: center; }
+    .eyebrow {
+      font: 12px/1.5 sans-serif; letter-spacing: 7px; color: #f0d99f;
+      margin-bottom: 20px; text-indent: 7px;
+    }
+    h1 { margin: 0; color: #fff0c8; font-size: 48px; font-weight: 500; letter-spacing: 9px; text-indent: 9px; line-height: 1.3; }
+    .sub { margin-top: 17px; color: #cbd9e5; font: 14px/1.6 sans-serif; letter-spacing: 4px; }
+    .year {
+      position: absolute; z-index: 1; top: 282px; width: 100%; text-align: center;
+      font: 300 154px/.9 "Times New Roman", serif; letter-spacing: 1px;
+      color: rgba(232, 199, 125, .12); text-shadow: 0 0 35px rgba(248,205,121,.15);
+    }
+    .year::after {
+      content: ""; display: block; width: 78px; height: 1px; margin: 22px auto 0;
+      background: linear-gradient(90deg, transparent, #d6b66e, transparent);
+    }
+    .hotel-name {
+      position: absolute; z-index: 3; bottom: 94px; left: 0; width: 100%; text-align: center;
+      font-size: 26px; letter-spacing: 6px; text-indent: 6px; color: #fff1d2;
+      text-shadow: 0 2px 14px #061326;
+    }
+    .hotel-en {
+      position: absolute; z-index: 3; bottom: 70px; left: 0; width: 100%; text-align: center;
+      font: 9px sans-serif; color: #d7bd81; letter-spacing: 3px;
+    }
+    .footer {
+      position: absolute; z-index: 3; bottom: 27px; left: 52px; right: 52px; display: flex;
+      align-items: center; gap: 14px; color: #a9bdcf; font: 10px sans-serif; letter-spacing: 2px;
+    }
+    .footer::before, .footer::after { content: ""; height: 1px; flex: 1; background: rgba(211,186,126,.38); }
+    .glow {
+      position: absolute; left: 50%; bottom: 116px; width: 430px; height: 95px;
+      transform: translateX(-50%); border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(224,166,81,.24), rgba(54,116,169,.06) 52%, transparent 72%);
+      filter: blur(10px); z-index: 1;
+    }
+    .frame { position:absolute; z-index: 4; inset: 17px; border: 1px solid rgba(221,192,132,.25); pointer-events:none; }
+    .frame::before, .frame::after { content:"✦"; position:absolute; color:#d5b66f; font:12px serif; }
+    .frame::before { top:-7px; left:50%; transform:translateX(-50%); background:#0b1b31; padding:0 10px; }
+    .frame::after { bottom:-7px; left:50%; transform:translateX(-50%); background:#0b1b31; padding:0 10px; }
+  </style>
+</head>
+<body>
+  <main class="poster" aria-label="离石金域大酒店2027年元旦宣传海报">
+    <canvas id="scene"></canvas>
+    <div class="grain"></div>
+    <div class="frame"></div>
+    <div class="topline"><span>山西 · 吕梁 · 离石</span><span class="seal">新 年 特 别 呈 献</span></div>
+    <header class="hero">
+      <div class="eyebrow">HAPPY NEW YEAR</div>
+      <h1>新岁启封<br>共赴美好</h1>
+      <div class="sub">以温暖相聚 · 开启崭新篇章</div>
+    </header>
+    <div class="year">2027</div>
+    <div class="glow"></div>
+    <div class="hotel-name">离石金域大酒店</div>
+    <div class="hotel-en">LISHI JINYU HOTEL</div>
+    <div class="footer"><span>元旦快乐</span><span>2027.01.01</span></div>
+  </main>
+  <script type="module">
+    let THREE;
+    try {
+      THREE = await import("./vendor/three.module.js");
+    } catch {
+      drawOfflineScene();
+      window.posterReady = true;
+    }
+
+    function drawOfflineScene() {
+      const canvas = document.querySelector("#scene");
+      canvas.width = 1440;
+      canvas.height = 1800;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+      const sky = ctx.createLinearGradient(0, 360, 0, 860);
+      sky.addColorStop(0, "rgba(25,55,84,0)");
+      sky.addColorStop(.58, "rgba(13,36,59,.42)");
+      sky.addColorStop(1, "rgba(5,17,31,.96)");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 330, 720, 570);
+
+      for (let i = 0; i < 9; i++) {
+        const x = i * 105 - 50;
+        ctx.fillStyle = i % 2 ? "#10253d" : "#142c47";
+        ctx.beginPath();
+        ctx.moveTo(x - 100, 670); ctx.lineTo(x, 405 + (i % 3) * 24);
+        ctx.lineTo(x + 115, 670); ctx.closePath(); ctx.fill();
+      }
+
+      const glow = ctx.createRadialGradient(360, 695, 8, 360, 695, 265);
+      glow.addColorStop(0, "rgba(244,178,82,.34)");
+      glow.addColorStop(1, "rgba(244,178,82,0)");
+      ctx.fillStyle = glow; ctx.fillRect(70, 480, 580, 280);
+
+      // Draw a faceted, perspective-lit hotel facade as an offline fallback.
+      ctx.fillStyle = "#182c45"; ctx.fillRect(95, 565, 530, 145);
+      ctx.fillStyle = "#243b58"; ctx.fillRect(220, 445, 280, 265);
+      ctx.fillStyle = "#ad8c59"; ctx.fillRect(213, 446, 294, 7);
+      ctx.fillStyle = "#d8b979"; ctx.fillRect(291, 585, 138, 12);
+      ctx.fillStyle = "#15263d"; ctx.fillRect(303, 598, 114, 94);
+      ctx.fillStyle = "#c89552"; ctx.fillRect(286, 576, 149, 10);
+      ctx.fillStyle = "rgba(243,189,100,.88)";
+      for (let x = 113; x < 608; x += 48) {
+        if (x > 278 && x < 443) continue;
+        for (let y = 582; y < 690; y += 42) {
+          if (((x + y) / 2) % 4 < 1) continue;
+          ctx.fillRect(x, y, 22, 18);
+        }
+      }
+      for (let x = 240; x < 480; x += 41) {
+        for (let y = 467; y < 555; y += 40) {
+          if (((x + y) / 2) % 5 < 1) continue;
+          ctx.fillRect(x, y, 19, 20);
+        }
+      }
+      ctx.fillStyle = "#9c8052";
+      ctx.fillRect(275, 565, 170, 8);
+      ctx.fillRect(288, 565, 4, 56); ctx.fillRect(428, 565, 4, 56);
+
+      for (const x of [70, 645]) {
+        ctx.fillStyle = "#163943";
+        for (let j = 0; j < 3; j++) {
+          ctx.beginPath();
+          ctx.moveTo(x - 27 + j * 4, 677 - j * 27);
+          ctx.lineTo(x, 606 - j * 27);
+          ctx.lineTo(x + 27 - j * 4, 677 - j * 27);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.fillStyle = "rgba(194,218,237,.56)";
+      ctx.beginPath(); ctx.ellipse(360, 717, 330, 40, 0, 0, Math.PI * 2); ctx.fill();
+
+      for (const [cx, cy, r] of [[115, 411, 43], [603, 430, 36]]) {
+        for (let i = 0; i < 20; i++) {
+          const a = i * Math.PI * 2 / 20;
+          ctx.fillStyle = i % 3 ? "#ebc879" : "#fff0c1";
+          ctx.globalAlpha = .45 + (i % 3) * .17;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 250; i++) {
+        const x = (i * 197 + 31) % 720, y = 380 + (i * 113) % 420;
+        ctx.fillStyle = "#e9f4ff"; ctx.globalAlpha = .3 + (i % 5) * .12;
+        ctx.beginPath(); ctx.arc(x, y, .7 + (i % 3) * .35, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const canvas = document.querySelector("#scene");
+    if (THREE) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 720 / 900, 0.1, 100);
+    camera.position.set(0, 5.3, 19.5);
+    camera.lookAt(0, 3.8, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(2);
+    renderer.setSize(720, 900, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    scene.add(new THREE.HemisphereLight(0xb9d8ff, 0x182338, 2.0));
+    const moon = new THREE.DirectionalLight(0xc5ddff, 2.2);
+    moon.position.set(-5, 12, 8);
+    moon.castShadow = true;
+    scene.add(moon);
+    const entranceLight = new THREE.PointLight(0xffbf67, 82, 16, 2);
+    entranceLight.position.set(0, 2.1, 4.3);
+    scene.add(entranceLight);
+
+    const mat = (color, roughness = .7, metalness = 0) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const stone = mat(0x243650, .76);
+    const trim = mat(0x9c8052, .4, .45);
+    const darkGlass = mat(0x10243b, .28, .3);
+    const warmGlass = new THREE.MeshStandardMaterial({
+      color: 0xf3bd64, emissive: 0xe18b35, emissiveIntensity: 1.15, roughness: .25
+    });
+    const snow = mat(0xc8dced, .92);
+
+    function box(parent, x, y, z, w, h, d, material, cast = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    const hotel = new THREE.Group();
+    scene.add(hotel);
+    // Broad hotel podium, setback tower, and a brighter central entrance.
+    box(hotel, 0, 1.45, 0, 10.8, 2.9, 2.5, stone);
+    box(hotel, 0, 4.55, -.12, 6.7, 3.45, 2.15, stone);
+    box(hotel, 0, 6.36, -.12, 7.25, .18, 2.4, trim);
+    box(hotel, 0, 3.02, 1.3, 2.2, 1.35, .18, trim);
+    box(hotel, 0, .68, 1.31, 1.72, 1.38, .12, darkGlass);
+    box(hotel, -3.2, 3.02, 1.28, 1.5, .15, .12, trim);
+    box(hotel, 3.2, 3.02, 1.28, 1.5, .15, .12, trim);
+    // Repeating lit windows bring the facade to life.
+    for (let x = -4.65; x <= 4.66; x += 1.03) {
+      if (Math.abs(x) < 1.2) continue;
+      for (let y = .7; y <= 2.18; y += .72) {
+        const lit = (Math.round((x + 5) * 7 + y * 4) % 4) !== 0;
+        box(hotel, x, y, 1.27, .42, .38, .09, lit ? warmGlass : darkGlass, false);
+      }
+    }
+    for (let x = -2.72; x <= 2.73; x += .91) {
+      for (let y = 3.47; y <= 5.69; y += .72) {
+        const lit = (Math.round((x + 3) * 9 + y * 3) % 5) !== 1;
+        box(hotel, x, y, 1.02, .38, .4, .08, lit ? warmGlass : darkGlass, false);
+      }
+    }
+    // Entrance canopy, columns, and a subtle gold sign panel.
+    box(hotel, 0, 1.9, 1.85, 2.65, .19, 1.55, trim);
+    for (const x of [-1.12, 1.12]) {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.075, .11, 1.18, 12), trim);
+      pillar.position.set(x, 1.15, 2.22);
+      pillar.castShadow = true;
+      hotel.add(pillar);
+    }
+    box(hotel, 0, 2.47, 1.4, 1.95, .28, .08, mat(0x263953, .4, .2), false);
+
+    // Foreground snow-covered approach and softly layered mountain silhouettes.
+    box(scene, 0, -.2, 0, 200, .35, 200, mat(0x101f32), false);
+    const mountainMaterial = mat(0x10253d, .98);
+    for (let i = 0; i < 7; i++) {
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(3.2 + (i % 3) * .55, 4.6 + (i % 2), 5), mountainMaterial);
+      peak.position.set(-11 + i * 3.7, 1.4, -5 - (i % 2) * 1.6);
+      peak.rotation.y = Math.PI / 5;
+      scene.add(peak);
+    }
+    const fore = new THREE.Mesh(new THREE.PlaneGeometry(34, 12), snow);
+    fore.rotation.x = -Math.PI / 2;
+    fore.position.set(0, -.01, 3.7);
+    fore.receiveShadow = true;
+    scene.add(fore);
+    // Small evergreen silhouettes frame the hotel without obscuring it.
+    for (const x of [-7.2, -6.1, 6.15, 7.3]) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.08, .14, .8, 6), mat(0x332c29));
+      trunk.position.y = .3;
+      tree.add(trunk);
+      for (let j = 0; j < 3; j++) {
+        const layer = new THREE.Mesh(new THREE.ConeGeometry(.68 - j * .12, 1.45, 7), mat(0x183a40));
+        layer.position.y = .9 + j * .66;
+        tree.add(layer);
+      }
+      tree.position.set(x, 0, 2.5 + (Math.abs(x) > 7 ? -.6 : 0));
+      tree.scale.setScalar(Math.abs(x) > 7 ? .8 : 1);
+      scene.add(tree);
+    }
+
+    // Fine drifting snow and distant warm celebratory sparks.
+    const snowCount = 520;
+    const snowPositions = new Float32Array(snowCount * 3);
+    const snowSpeeds = new Float32Array(snowCount);
+    for (let i = 0; i < snowCount; i++) {
+      snowPositions[i * 3] = (Math.random() - .5) * 24;
+      snowPositions[i * 3 + 1] = Math.random() * 14;
+      snowPositions[i * 3 + 2] = (Math.random() - .5) * 14 + 1;
+      snowSpeeds[i] = .006 + Math.random() * .018;
+    }
+    const snowGeometry = new THREE.BufferGeometry();
+    snowGeometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+    const snowPoints = new THREE.Points(snowGeometry, new THREE.PointsMaterial({
+      color: 0xeaf5ff, size: .035, transparent: true, opacity: .75, sizeAttenuation: true
+    }));
+    scene.add(snowPoints);
+
+    const sparks = new THREE.Group();
+    scene.add(sparks);
+    for (const [cx, cy, radius] of [[-5.8, 8.5, 1.1], [5.4, 8.1, .9]]) {
+      for (let i = 0; i < 22; i++) {
+        const angle = i * Math.PI * 2 / 22;
+        const r = radius * (.72 + (i % 4) * .1);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(.025 + (i % 3) * .008, 6, 6),
+          new THREE.MeshBasicMaterial({ color: i % 3 ? 0xf0c66f : 0xffe6ae }));
+        orb.position.set(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, -1.5);
+        sparks.add(orb);
+      }
+    }
+
+    hotel.position.set(0, .28, 0);
+    hotel.scale.set(.98, .98, .98);
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = clock.getElapsedTime();
+      hotel.rotation.y = Math.sin(time * .32) * .035;
+      const positions = snowGeometry.attributes.position;
+      for (let i = 0; i < snowCount; i++) {
+        const index = i * 3;
+        positions.array[index + 1] -= snowSpeeds[i];
+        positions.array[index] += Math.sin(time + i) * .001;
+        if (positions.array[index + 1] < -.3) {
+          positions.array[index + 1] = 13.5;
+          positions.array[index] = (Math.random() - .5) * 24;
+        }
+      }
+      positions.needsUpdate = true;
+      renderer.render(scene, camera);
+    }
+    animate();
+    window.posterReady = true;
+    }
+  </script>
+</body>
+</html>

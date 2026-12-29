@@ -1,0 +1,40 @@
+name: Publish poster
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Assemble site with local Three.js
+        run: |
+          mkdir -p _site/vendor /tmp/three-package
+          npm pack three@0.169.0 --pack-destination /tmp/three-package
+          tar -xzf /tmp/three-package/three-0.169.0.tgz -C /tmp/three-package package/build/three.module.js
+          cp index.html _site/index.html
+          cp /tmp/three-package/package/build/three.module.js _site/vendor/three.module.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
